@@ -2,6 +2,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import QtQuick
+import QtQuick.Effects
 
 Item {
   id: root
@@ -304,24 +305,6 @@ Item {
               anchors.margins: root.showCard ? Math.round(20 * root.clockScale) : 0
               readonly property real clockBottomY: Math.max(hourDisplay.y + hourDisplay.contentHeight, minuteDisplay.y + minuteDisplay.contentHeight)
 
-              // Hour drop shadow
-              Text {
-                id: hourShadow
-                visible: root.showTextShadow
-                x: hourDisplay.x
-                y: hourDisplay.y + Math.round(3 * root.clockScale)
-                font.family: hourDisplay.font.family
-                font.weight: hourDisplay.font.weight
-                font.pixelSize: hourDisplay.font.pixelSize
-                font.letterSpacing: hourDisplay.font.letterSpacing
-                lineHeight: hourDisplay.lineHeight
-                lineHeightMode: hourDisplay.lineHeightMode
-                color: root.activeShadowColor
-                text: hourDisplay.text
-                horizontalAlignment: Text.AlignHCenter
-                z: hourDisplay.z - 1
-              }
-
               Text {
                 id: hourDisplay
                 anchors.horizontalCenter: parent.horizontalCenter
@@ -334,30 +317,19 @@ Item {
                 font.letterSpacing: -6 * root.clockScale * root.fontSizeScale
                 lineHeight: 0.8
                 lineHeightMode: Text.ProportionalHeight
-                style: root.showTextShadow ? Text.Outline : Text.Normal
-                styleColor: root.activeShadowColor
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                  shadowEnabled: root.showTextShadow
+                  shadowColor: root.activeShadowColor
+                  shadowBlur: 0.8
+                  shadowOpacity: 0.9
+                  shadowHorizontalOffset: 0
+                  shadowVerticalOffset: 0
+                }
                 color: root.activeHourColor
                 text: root.hoursString
                 horizontalAlignment: Text.AlignHCenter
                 z: root.minutesInFront ? 2 : 10
-              }
-
-              // Minute drop shadow
-              Text {
-                id: minuteShadow
-                visible: root.showTextShadow
-                x: minuteDisplay.x
-                y: minuteDisplay.y + Math.round(3 * root.clockScale)
-                font.family: minuteDisplay.font.family
-                font.weight: minuteDisplay.font.weight
-                font.pixelSize: minuteDisplay.font.pixelSize
-                font.letterSpacing: minuteDisplay.font.letterSpacing
-                lineHeight: minuteDisplay.lineHeight
-                lineHeightMode: minuteDisplay.lineHeightMode
-                color: root.activeShadowColor
-                text: minuteDisplay.text
-                horizontalAlignment: Text.AlignHCenter
-                z: minuteDisplay.z - 1
               }
 
               Text {
@@ -372,8 +344,15 @@ Item {
                 font.letterSpacing: -4 * root.clockScale * root.fontSizeScale
                 lineHeight: 0.8
                 lineHeightMode: Text.ProportionalHeight
-                style: root.showTextShadow ? Text.Outline : Text.Normal
-                styleColor: root.activeShadowColor
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                  shadowEnabled: root.showTextShadow
+                  shadowColor: root.activeShadowColor
+                  shadowBlur: 0.8
+                  shadowOpacity: 0.9
+                  shadowHorizontalOffset: 0
+                  shadowVerticalOffset: 0
+                }
                 color: root.activeMinuteColor
                 text: root.minutesString
                 horizontalAlignment: Text.AlignHCenter
@@ -387,23 +366,6 @@ Item {
                 }
               }
 
-              // Date drop shadow
-              Text {
-                id: dateShadow
-                visible: root.showDate && root.showTextShadow
-                y: dateDisplay.y + Math.round(2 * root.clockScale)
-                font.family: dateDisplay.font.family
-                font.weight: dateDisplay.font.weight
-                font.pixelSize: dateDisplay.font.pixelSize
-                font.letterSpacing: dateDisplay.font.letterSpacing
-                color: root.activeShadowColor
-                text: dateDisplay.text
-                x: hourDisplay.x
-                width: hourDisplay.width
-                horizontalAlignment: Text.AlignLeft
-                z: dateDisplay.z - 1
-              }
-
               // Date text - positioned -20px relative to clock bottom, aligned to the hour's left edge
               Text {
                 id: dateDisplay
@@ -415,8 +377,15 @@ Item {
                 font.weight: Font.Medium
                 font.pixelSize: Math.round(14 * root.clockScale * root.fontSizeScale)
                 font.letterSpacing: 1
-                style: root.showTextShadow ? Text.Outline : Text.Normal
-                styleColor: root.activeShadowColor
+                layer.enabled: true
+                layer.effect: MultiEffect {
+                  shadowEnabled: root.showTextShadow
+                  shadowColor: root.activeShadowColor
+                  shadowBlur: 0.8
+                  shadowOpacity: 0.9
+                  shadowHorizontalOffset: 0
+                  shadowVerticalOffset: 0
+                }
                 color: root.activeDateColor
                 text: root.dateString
                 horizontalAlignment: Text.AlignLeft
