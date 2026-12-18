@@ -320,7 +320,7 @@ Item {
                   shadowEnabled: root.showTextShadow
                   shadowColor: root.activeShadowColor
                   shadowBlur: 0.8
-                  shadowOpacity: 0.9
+                  shadowOpacity: 1.0
                   shadowHorizontalOffset: 0
                   shadowVerticalOffset: 0
                 }
@@ -347,7 +347,7 @@ Item {
                   shadowEnabled: root.showTextShadow
                   shadowColor: root.activeShadowColor
                   shadowBlur: 0.8
-                  shadowOpacity: 0.9
+                  shadowOpacity: 1.0
                   shadowHorizontalOffset: 0
                   shadowVerticalOffset: 0
                 }
@@ -380,7 +380,7 @@ Item {
                   shadowEnabled: root.showTextShadow
                   shadowColor: root.activeShadowColor
                   shadowBlur: 0.8
-                  shadowOpacity: 0.9
+                  shadowOpacity: 1.0
                   shadowHorizontalOffset: 0
                   shadowVerticalOffset: 0
                 }
