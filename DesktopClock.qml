@@ -384,6 +384,8 @@ Item {
                   shadowHorizontalOffset: 0
                   shadowVerticalOffset: 0
                 }
+                style: Text.Outline
+                styleColor: themeColors.darkBackground
                 color: root.activeDateColor
                 text: root.dateString
                 horizontalAlignment: Text.AlignLeft
