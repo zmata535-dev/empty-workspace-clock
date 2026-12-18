@@ -36,7 +36,7 @@ omarchy plugin remove zm.workspace-clock
 The configuration stays at `~/.config/zm-desktop-clock/config.json`, so
 existing layout settings are preserved. By default, the clock follows the
 active Omarchy theme: hours use `light_foreground`, minutes use `accent`, the
-date uses `bright_foreground`, and text shadows use `dark_background`.
+date uses `foreground`, and text shadows use `dark_background`.
 
 ## Configure
 

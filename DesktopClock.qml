@@ -102,7 +102,7 @@ Item {
   readonly property color activeDateColor: {
     if (String(root.settings.colorMode || "dark") === "custom" && root.settings.dateColor)
       return Qt.color(root.settings.dateColor)
-    if (String(root.settings.colorMode || "dark") === "theme") return themeColors.brightForeground
+    if (String(root.settings.colorMode || "dark") === "theme") return themeColors.foreground
     return root.activeMinuteColor
   }
 
