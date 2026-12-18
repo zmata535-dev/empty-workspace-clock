@@ -120,8 +120,9 @@ Item {
 
   readonly property color activeBorderColor: {
     var mode = String(root.settings.colorMode || "dark")
-    if (mode === "dark") return Qt.rgba(1, 1, 1, 0.08)
-    return Qt.rgba(1, 1, 1, 0.05)
+    if (mode === "theme") return Qt.rgba(themeColors.lightForeground.r, themeColors.lightForeground.g, themeColors.lightForeground.b, 0.55)
+    if (mode === "dark") return Qt.rgba(1, 1, 1, 0.35)
+    return Qt.rgba(1, 1, 1, 0.35)
   }
 
   // Vertical overlap formula: 0% -> -10px, 100% -> -95px
@@ -294,7 +295,7 @@ Item {
             radius: Math.round(28 * root.clockScale)
             color: root.showCard ? root.activeCardColor : "transparent"
             border.color: root.showCard ? root.activeBorderColor : "transparent"
-            border.width: root.showCard ? 1 : 0
+            border.width: root.showCard ? Math.max(1, 1.5 * root.clockScale) : 0
             z: 1
 
             Item {
