@@ -378,7 +378,7 @@ Item {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                   shadowEnabled: root.showTextShadow
-                  shadowColor: root.activeShadowColor
+                  shadowColor: "#000000"
                   shadowBlur: 0.8
                   shadowOpacity: 1.0
                   shadowHorizontalOffset: 0
