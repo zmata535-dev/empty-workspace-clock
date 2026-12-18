@@ -89,7 +89,7 @@ Item {
     if (mode === "dark") return Qt.color("#6c6d7e") // Deep dark slate
     if (mode === "theme") return themeColors.lightForeground
     if (mode === "custom" && root.settings.hourColor) return Qt.color(root.settings.hourColor)
-    return Qt.rgba(232/255, 222/255, 248/255, 0.90) // Material lavender
+    return Qt.rgba(232/255, 222/255, 248/255, 1.0) // Opaque Material lavender
   }
 
   readonly property color activeMinuteColor: {
@@ -275,8 +275,6 @@ Item {
           height: Math.round(root.showCard
             ? (root.showDate ? (dateDisplay.y + dateDisplay.contentHeight + 20 * root.clockScale) : (clockDisplay.clockBottomY + 22 * root.clockScale))
             : (root.showDate ? (dateDisplay.y + dateDisplay.contentHeight) : clockDisplay.clockBottomY))
-          opacity: Math.max(0, Math.min(1, root.clockOpacity))
-
           // Subtle box-shadow under card
           Rectangle {
             id: cardShadow
