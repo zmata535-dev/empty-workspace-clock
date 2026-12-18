@@ -284,7 +284,7 @@ Item {
             anchors.topMargin: Math.round(12 * root.clockScale)
             anchors.bottomMargin: Math.round(-12 * root.clockScale)
             radius: cardFrame.radius
-            color: Qt.rgba(0, 0, 0, 0.40)
+            color: "transparent"
             z: 0
           }
 
@@ -293,7 +293,7 @@ Item {
             id: cardFrame
             anchors.fill: parent
             radius: Math.round(28 * root.clockScale)
-            color: root.showCard ? root.activeCardColor : "transparent"
+            color: "transparent"
             border.color: "transparent"
             border.width: 0
             z: 1
