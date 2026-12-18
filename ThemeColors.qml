@@ -14,6 +14,9 @@ QtObject {
   property color background: "#101315"
   property color accent:     "#cacccc"
   property color muted:      "#707880"
+  property color lightForeground: "#b6b8b7"
+  property color brightForeground: "#bfc0bf"
+  property color darkBackground: "#000008"
 
   function parseToml(raw) {
     if (!raw || String(raw).trim().length === 0) return
@@ -32,6 +35,9 @@ QtObject {
       else if (key === "background") root.background = val
       else if (key === "accent") root.accent = val
       else if (key === "muted") root.muted = val
+      else if (key === "light_foreground") root.lightForeground = val
+      else if (key === "bright_foreground") root.brightForeground = val
+      else if (key === "dark_background") root.darkBackground = val
     }
   }
 

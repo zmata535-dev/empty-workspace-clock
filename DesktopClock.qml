@@ -39,10 +39,10 @@ Item {
     showDate: false,
     minutesInFront: true,
     minutesOnTop: false,
-    colorMode: "custom",
-    hourColor: "#436175",
-    minuteColor: "#9fa1e7",
-    dateColor: "#b6b8b7",
+    colorMode: "theme",
+    hourColor: "#b6b8b7",
+    minuteColor: "#677cb0",
+    dateColor: "#bfc0bf",
     cardColor: "#111216",
     fontFamily: "Roboto Flex",
     xRatio: 0.5,
@@ -86,7 +86,7 @@ Item {
   readonly property color activeHourColor: {
     var mode = String(root.settings.colorMode || "dark")
     if (mode === "dark") return Qt.color("#6c6d7e") // Deep dark slate
-    if (mode === "theme") return themeColors.accent
+    if (mode === "theme") return themeColors.lightForeground
     if (mode === "custom" && root.settings.hourColor) return Qt.color(root.settings.hourColor)
     return Qt.rgba(232/255, 222/255, 248/255, 0.90) // Material lavender
   }
@@ -94,7 +94,7 @@ Item {
   readonly property color activeMinuteColor: {
     var mode = String(root.settings.colorMode || "dark")
     if (mode === "dark") return Qt.color("#ffffff") // Crisp solid white in front
-    if (mode === "theme") return Qt.darker(themeColors.foreground, 3.0)
+    if (mode === "theme") return themeColors.accent
     if (mode === "custom" && root.settings.minuteColor) return Qt.color(root.settings.minuteColor)
     return Qt.rgba(208/255, 188/255, 255/255, 1.0) // Solid Material lavender
   }
@@ -102,8 +102,13 @@ Item {
   readonly property color activeDateColor: {
     if (String(root.settings.colorMode || "dark") === "custom" && root.settings.dateColor)
       return Qt.color(root.settings.dateColor)
+    if (String(root.settings.colorMode || "dark") === "theme") return themeColors.brightForeground
     return root.activeMinuteColor
   }
+
+  readonly property color activeShadowColor: String(root.settings.colorMode || "dark") === "theme"
+    ? themeColors.darkBackground
+    : Qt.rgba(0, 0, 0, 0.40)
 
   readonly property color activeCardColor: {
     var mode = String(root.settings.colorMode || "dark")
@@ -180,10 +185,10 @@ Item {
       "showDate": s.showDate === true,
       "minutesInFront": s.minutesInFront !== false,
       "minutesOnTop": s.minutesOnTop === true,
-      "colorMode": String(s.colorMode || "custom"),
-      "hourColor": String(s.hourColor || "#436175"),
-      "minuteColor": String(s.minuteColor || "#9fa1e7"),
-      "dateColor": String(s.dateColor || "#b6b8b7"),
+      "colorMode": String(s.colorMode || "theme"),
+      "hourColor": String(s.hourColor || "#b6b8b7"),
+      "minuteColor": String(s.minuteColor || "#677cb0"),
+      "dateColor": String(s.dateColor || "#bfc0bf"),
       "cardColor": String(s.cardColor || "#111216"),
       "fontFamily": String(s.fontFamily || "Roboto Flex"),
       "showIcon": s.showIcon !== false,
@@ -310,7 +315,7 @@ Item {
                 font.letterSpacing: hourDisplay.font.letterSpacing
                 lineHeight: hourDisplay.lineHeight
                 lineHeightMode: hourDisplay.lineHeightMode
-                color: Qt.rgba(0, 0, 0, 0.60)
+                color: root.activeShadowColor
                 text: hourDisplay.text
                 horizontalAlignment: Text.AlignHCenter
                 z: hourDisplay.z - 1
@@ -329,7 +334,7 @@ Item {
                 lineHeight: 0.8
                 lineHeightMode: Text.ProportionalHeight
                 style: root.showTextShadow ? Text.Outline : Text.Normal
-                styleColor: Qt.rgba(0, 0, 0, 0.40)
+                styleColor: root.activeShadowColor
                 color: root.activeHourColor
                 text: root.hoursString
                 horizontalAlignment: Text.AlignHCenter
@@ -348,7 +353,7 @@ Item {
                 font.letterSpacing: minuteDisplay.font.letterSpacing
                 lineHeight: minuteDisplay.lineHeight
                 lineHeightMode: minuteDisplay.lineHeightMode
-                color: Qt.rgba(0, 0, 0, 0.60)
+                color: root.activeShadowColor
                 text: minuteDisplay.text
                 horizontalAlignment: Text.AlignHCenter
                 z: minuteDisplay.z - 1
@@ -367,7 +372,7 @@ Item {
                 lineHeight: 0.8
                 lineHeightMode: Text.ProportionalHeight
                 style: root.showTextShadow ? Text.Outline : Text.Normal
-                styleColor: Qt.rgba(0, 0, 0, 0.40)
+                styleColor: root.activeShadowColor
                 color: root.activeMinuteColor
                 text: root.minutesString
                 horizontalAlignment: Text.AlignHCenter
@@ -385,33 +390,35 @@ Item {
               Text {
                 id: dateShadow
                 visible: root.showDate && root.showTextShadow
-                anchors.right: parent.right
                 y: dateDisplay.y + Math.round(2 * root.clockScale)
                 font.family: dateDisplay.font.family
                 font.weight: dateDisplay.font.weight
                 font.pixelSize: dateDisplay.font.pixelSize
                 font.letterSpacing: dateDisplay.font.letterSpacing
-                color: Qt.rgba(0, 0, 0, 0.60)
+                color: root.activeShadowColor
                 text: dateDisplay.text
-                horizontalAlignment: Text.AlignRight
+                x: hourDisplay.x
+                width: hourDisplay.width
+                horizontalAlignment: Text.AlignLeft
                 z: dateDisplay.z - 1
               }
 
-              // Date text - positioned -20px relative to clock bottom, aligned right
+              // Date text - positioned -20px relative to clock bottom, aligned to the hour's left edge
               Text {
                 id: dateDisplay
                 visible: root.showDate
-                anchors.right: parent.right
+                x: hourDisplay.x
+                width: hourDisplay.width
                 y: Math.round(parent.clockBottomY + (-20) * root.clockScale)
                 font.family: root.activeFont
                 font.weight: Font.Medium
                 font.pixelSize: Math.round(14 * root.clockScale * root.fontSizeScale)
                 font.letterSpacing: 1
                 style: root.showTextShadow ? Text.Outline : Text.Normal
-                styleColor: Qt.rgba(0, 0, 0, 0.40)
-                color: Qt.rgba(root.activeDateColor.r, root.activeDateColor.g, root.activeDateColor.b, 0.75)
+                styleColor: root.activeShadowColor
+                color: root.activeDateColor
                 text: root.dateString
-                horizontalAlignment: Text.AlignRight
+                horizontalAlignment: Text.AlignLeft
                 z: 12
               }
             }
