@@ -6,6 +6,13 @@ import QtQuick
 Item {
   id: root
 
+  // Omarchy mounts this as a keep-loaded overlay. It starts visible when the
+  // plugin is enabled and remains summonable/hideable through shell IPC.
+  property bool opened: true
+
+  function open() { opened = true }
+  function close() { opened = false }
+
   // Theme colors watcher for standalone operation
   ThemeColors {
     id: themeColors
@@ -229,7 +236,7 @@ Item {
       required property var modelData
 
       screen: modelData
-      visible: true
+      visible: root.opened
       anchors { top: true; bottom: true; left: true; right: true }
       color: "transparent"
       updatesEnabled: true

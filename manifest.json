@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "zm.workspace-clock",
+  "name": "Workspace Clock",
+  "version": "1.0.0",
+  "author": "zmata535-dev",
+  "description": "A configurable Material-style desktop clock overlay.",
+  "kinds": [
+    "overlay"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "overlay": "DesktopClock.qml"
+  }
+}
