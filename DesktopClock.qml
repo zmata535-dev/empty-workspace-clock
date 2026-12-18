@@ -294,8 +294,8 @@ Item {
             anchors.fill: parent
             radius: Math.round(28 * root.clockScale)
             color: root.showCard ? root.activeCardColor : "transparent"
-            border.color: root.showCard ? root.activeBorderColor : "transparent"
-            border.width: root.showCard ? Math.max(1, 1.5 * root.clockScale) : 0
+            border.color: "transparent"
+            border.width: 0
             z: 1
 
             Item {
