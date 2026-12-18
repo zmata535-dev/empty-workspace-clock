@@ -34,7 +34,9 @@ omarchy plugin remove zm.workspace-clock
 ```
 
 The configuration stays at `~/.config/zm-desktop-clock/config.json`, so
-existing clock settings are preserved.
+existing layout settings are preserved. The default clock colors are blue
+hours (`#436175`), magenta minutes (`#9fa1e7`), and light gray date
+(`#b6b8b7`).
 
 ## Configure
 

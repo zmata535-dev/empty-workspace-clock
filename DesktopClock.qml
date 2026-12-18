@@ -39,9 +39,10 @@ Item {
     showDate: false,
     minutesInFront: true,
     minutesOnTop: false,
-    colorMode: "dark",
-    hourColor: "#6c6d7e",
-    minuteColor: "#ffffff",
+    colorMode: "custom",
+    hourColor: "#436175",
+    minuteColor: "#9fa1e7",
+    dateColor: "#b6b8b7",
     cardColor: "#111216",
     fontFamily: "Roboto Flex",
     xRatio: 0.5,
@@ -96,6 +97,12 @@ Item {
     if (mode === "theme") return Qt.darker(themeColors.foreground, 3.0)
     if (mode === "custom" && root.settings.minuteColor) return Qt.color(root.settings.minuteColor)
     return Qt.rgba(208/255, 188/255, 255/255, 1.0) // Solid Material lavender
+  }
+
+  readonly property color activeDateColor: {
+    if (String(root.settings.colorMode || "dark") === "custom" && root.settings.dateColor)
+      return Qt.color(root.settings.dateColor)
+    return root.activeMinuteColor
   }
 
   readonly property color activeCardColor: {
@@ -173,9 +180,10 @@ Item {
       "showDate": s.showDate === true,
       "minutesInFront": s.minutesInFront !== false,
       "minutesOnTop": s.minutesOnTop === true,
-      "colorMode": String(s.colorMode || "dark"),
-      "hourColor": String(s.hourColor || "#6c6d7e"),
-      "minuteColor": String(s.minuteColor || "#ffffff"),
+      "colorMode": String(s.colorMode || "custom"),
+      "hourColor": String(s.hourColor || "#436175"),
+      "minuteColor": String(s.minuteColor || "#9fa1e7"),
+      "dateColor": String(s.dateColor || "#b6b8b7"),
       "cardColor": String(s.cardColor || "#111216"),
       "fontFamily": String(s.fontFamily || "Roboto Flex"),
       "showIcon": s.showIcon !== false,
@@ -401,7 +409,7 @@ Item {
                 font.letterSpacing: 1
                 style: root.showTextShadow ? Text.Outline : Text.Normal
                 styleColor: Qt.rgba(0, 0, 0, 0.40)
-                color: Qt.rgba(root.activeMinuteColor.r, root.activeMinuteColor.g, root.activeMinuteColor.b, 0.75)
+                color: Qt.rgba(root.activeDateColor.r, root.activeDateColor.g, root.activeDateColor.b, 0.75)
                 text: root.dateString
                 horizontalAlignment: Text.AlignRight
                 z: 12
