@@ -4,6 +4,8 @@ A Material-style desktop clock for the Omarchy shell. It runs as a regular
 Omarchy `overlay` plugin inside `omarchy-shell`; it does not start a separate
 Quickshell process or install a systemd service.
 
+![Workspace Clock preview](preview.png)
+
 The overlay starts visible when enabled. The shell can show and hide it with
 `open` and `close`, and it can be toggled over IPC:
 
