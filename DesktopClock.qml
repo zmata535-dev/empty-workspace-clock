@@ -339,7 +339,10 @@ Item {
           visible: root._configApplied
           x: Math.round(surface.width * root.xRatio - width / 2 + root.xOffset)
           y: Math.round(surface.height * root.yRatio - height / 2)
-          width: Math.round(400 * root.clockScale)
+          width: Math.max(
+            Math.round(400 * root.clockScale),
+            Math.ceil(2 * (dateDisplay.implicitWidth + (root.showCard ? 20 * root.clockScale : 0)) - hourDisplay.width)
+          )
           height: Math.round(root.showCard
             ? (root.showDate ? (dateDisplay.y + dateDisplay.contentHeight + 20 * root.clockScale) : (clockDisplay.clockBottomY + 22 * root.clockScale))
             : (root.showDate ? (dateDisplay.y + dateDisplay.contentHeight) : clockDisplay.clockBottomY))
@@ -437,7 +440,7 @@ Item {
                 id: dateDisplay
                 visible: root.showDate
                 x: hourDisplay.x
-                width: hourDisplay.width
+                width: Math.max(hourDisplay.width, dateDisplay.implicitWidth)
                 y: Math.round(parent.clockBottomY + (-20) * root.clockScale)
                 font.family: root.activeFont
                 font.weight: Font.Medium
