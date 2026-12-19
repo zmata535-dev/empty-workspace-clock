@@ -357,7 +357,7 @@ Item {
             anchors.topMargin: Math.round(12 * root.clockScale)
             anchors.bottomMargin: Math.round(-12 * root.clockScale)
             radius: cardFrame.radius
-            color: "#33000000"
+            color: "transparent"
             z: 0
           }
 
@@ -366,9 +366,9 @@ Item {
             id: cardFrame
             anchors.fill: parent
             radius: Math.round(28 * root.clockScale)
-            color: root.showCard ? root.activeCardColor : "transparent"
-            border.color: root.showCard ? root.activeBorderColor : "transparent"
-            border.width: root.showCard ? Math.max(1, Math.round(root.clockScale)) : 0
+            color: "transparent"
+            border.color: "transparent"
+            border.width: 0
             z: 1
 
             Item {
