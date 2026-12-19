@@ -38,6 +38,14 @@ existing layout settings are preserved. By default, the clock follows the
 active Omarchy theme: hours use `light_foreground`, minutes use `accent`, the
 date uses `foreground`, and text shadows use `dark_background`.
 
+Dim-It's **Empty Workspace Clock** controls can restore this theme palette or
+generate a saved palette with contrast-selected hour, minute, and date text,
+theme-derived glow colors, and a contrasting date outline.
+
+The same controls can set **Only on empty workspace**. When enabled, the overlay
+hides while the focused Hyprland workspace has any window and appears again
+when that workspace becomes empty.
+
 ## Configure
 
 Edit `~/.config/zm-desktop-clock/config.json`. The clock watches the file and

@@ -1,6 +1,7 @@
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import Quickshell.Hyprland
 import QtQuick
 import QtQuick.Effects
 
@@ -10,9 +11,15 @@ Item {
   // Omarchy mounts this as a keep-loaded overlay. It starts visible when the
   // plugin is enabled and remains summonable/hideable through shell IPC.
   property bool opened: true
+  property int workspaceRevision: 0
 
   function open() { opened = true }
   function close() { opened = false }
+  function refreshWorkspaceState() {
+    Hyprland.refreshWorkspaces()
+    Hyprland.refreshToplevels()
+    root.workspaceRevision++
+  }
 
   // Theme colors watcher for standalone operation
   ThemeColors {
@@ -47,6 +54,7 @@ Item {
     cardColor: "#111216",
     fontFamily: "Roboto Flex",
     xRatio: 0.5,
+    xOffset: 0,
     yRatio: 0.38,
     showIcon: true,
     namespace: "zm.desktop-clock"
@@ -66,6 +74,7 @@ Item {
   readonly property real fontSizeScale: root.num(root.settings.fontSizeScale, 1.0)
   readonly property real clockOpacity: root.num(root.settings.opacity, 0.95)
   readonly property real xRatio: root.num(root.settings.xRatio, 0.5)
+  readonly property real xOffset: root.num(root.settings.xOffset, 0)
   readonly property real yRatio: root.num(root.settings.yRatio, 0.38)
 
   // Two overlap scales: Vertical and Horizontal
@@ -77,6 +86,27 @@ Item {
   readonly property bool showTextShadow: root.settings.showTextShadow !== false
   readonly property bool minutesInFront: root.settings.minutesInFront !== false
   readonly property bool minutesOnTop: root.settings.minutesOnTop === true
+  readonly property bool onlyOnEmptyWorkspace: root.settings.onlyOnEmptyWorkspace === true
+  readonly property bool activeWorkspaceEmpty: {
+    var revision = root.workspaceRevision
+    var workspace = Hyprland.focusedWorkspace
+    if (!workspace) return false
+    var activeId = Number(workspace.id)
+    var activeName = String(workspace.name || "")
+    var windows = Hyprland.toplevels ? Hyprland.toplevels.values : []
+    for (var i = 0; i < windows.length; i++) {
+      var window = windows[i]
+      if (!window) continue
+      var ipc = window.lastIpcObject || ({})
+      var windowWorkspace = window.workspace || ipc.workspace || ({})
+      if (ipc.pinned === true) return false
+      if ((activeId > 0 && Number(windowWorkspace.id) === activeId)
+          || (activeName && String(windowWorkspace.name || "") === activeName)) return false
+    }
+    return true
+  }
+  readonly property bool shouldShowClock: root.opened
+    && (!root.onlyOnEmptyWorkspace || root.activeWorkspaceEmpty)
 
   // Font resolution
   readonly property string activeFont: (root.settings.fontFamily && root.settings.fontFamily.length > 0)
@@ -85,6 +115,8 @@ Item {
 
   // Material 3 Colors, Dark Template, Custom, and Theme roles
   readonly property color activeHourColor: {
+    if (root.settings.emptyWorkspaceClockColorMode === "generated")
+      return root.savedClockColor("hourText", themeColors.lightForeground)
     var mode = String(root.settings.colorMode || "dark")
     if (mode === "dark") return Qt.color("#6c6d7e") // Deep dark slate
     if (mode === "theme") return themeColors.lightForeground
@@ -93,6 +125,8 @@ Item {
   }
 
   readonly property color activeMinuteColor: {
+    if (root.settings.emptyWorkspaceClockColorMode === "generated")
+      return root.savedClockColor("minuteText", themeColors.accent)
     var mode = String(root.settings.colorMode || "dark")
     if (mode === "dark") return Qt.color("#ffffff") // Crisp solid white in front
     if (mode === "theme") return themeColors.accent
@@ -101,6 +135,8 @@ Item {
   }
 
   readonly property color activeDateColor: {
+    if (root.settings.emptyWorkspaceClockColorMode === "generated")
+      return root.savedClockColor("dateText", themeColors.foreground)
     if (String(root.settings.colorMode || "dark") === "custom" && root.settings.dateColor)
       return Qt.color(root.settings.dateColor)
     if (String(root.settings.colorMode || "dark") === "theme") return themeColors.foreground
@@ -110,6 +146,15 @@ Item {
   readonly property color activeShadowColor: String(root.settings.colorMode || "dark") === "theme"
     ? themeColors.darkBackground
     : Qt.rgba(0, 0, 0, 0.40)
+
+  readonly property color activeHourGlowColor: root.settings.emptyWorkspaceClockColorMode === "generated"
+    ? root.savedClockColor("hourGlow", themeColors.accent) : Qt.color("#000000")
+  readonly property color activeMinuteGlowColor: root.settings.emptyWorkspaceClockColorMode === "generated"
+    ? root.savedClockColor("minuteGlow", themeColors.lightForeground) : root.activeShadowColor
+  readonly property color activeDateGlowColor: root.settings.emptyWorkspaceClockColorMode === "generated"
+    ? root.savedClockColor("dateGlow", themeColors.accent) : Qt.color("#000000")
+  readonly property color activeDateOutlineColor: root.settings.emptyWorkspaceClockColorMode === "generated"
+    ? root.savedClockColor("dateOutline", themeColors.darkBackground) : themeColors.darkBackground
 
   readonly property color activeCardColor: {
     var mode = String(root.settings.colorMode || "dark")
@@ -167,6 +212,13 @@ Item {
     root.settings = next
   }
 
+  function savedClockColor(key, fallback) {
+    var colors = root.settings.emptyWorkspaceClockColors
+    if (!colors || typeof colors !== "object" || typeof colors[key] !== "string") return fallback
+    var color = Qt.color(colors[key])
+    return color && color.a > 0 ? color : fallback
+  }
+
   function resetLayout() {
     root.settings = root.defaults
     root.saveConfig()
@@ -187,14 +239,18 @@ Item {
       "showDate": s.showDate === true,
       "minutesInFront": s.minutesInFront !== false,
       "minutesOnTop": s.minutesOnTop === true,
+      "onlyOnEmptyWorkspace": s.onlyOnEmptyWorkspace === true,
       "colorMode": String(s.colorMode || "theme"),
       "hourColor": String(s.hourColor || "#b6b8b7"),
       "minuteColor": String(s.minuteColor || "#677cb0"),
       "dateColor": String(s.dateColor || "#bfc0bf"),
+      "emptyWorkspaceClockColorMode": String(s.emptyWorkspaceClockColorMode || "default"),
+      "emptyWorkspaceClockColors": s.emptyWorkspaceClockColors || ({}),
       "cardColor": String(s.cardColor || "#111216"),
       "fontFamily": String(s.fontFamily || "Roboto Flex"),
       "showIcon": s.showIcon !== false,
       "xRatio": Number(root.xRatio.toFixed(4)),
+      "xOffset": Number(root.xOffset.toFixed(1)),
       "yRatio": Number(root.yRatio.toFixed(4)),
       "namespace": s.namespace || "zm.desktop-clock"
     }, null, 2) + "\n"
@@ -218,6 +274,18 @@ Item {
 
   Component.onCompleted: {
     if (configFile) configFile.reload()
+    root.refreshWorkspaceState()
+  }
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(event) {
+      var name = String(event && event.name ? event.name : "")
+      if (["openwindow", "closewindow", "movewindow", "movewindowv2", "workspace",
+          "workspacev2", "focusedmon", "focusedmonv2", "activewindow", "activewindowv2",
+          "changefloatingmode", "activespecial", "activespecialv2"].indexOf(name) >= 0)
+        Qt.callLater(root.refreshWorkspaceState)
+    }
   }
 
   SystemClock {
@@ -251,7 +319,7 @@ Item {
       required property var modelData
 
       screen: modelData
-      visible: root.opened
+      visible: root.shouldShowClock
       anchors { top: true; bottom: true; left: true; right: true }
       color: "transparent"
       updatesEnabled: true
@@ -269,7 +337,7 @@ Item {
         Item {
           id: widgetContainer
           visible: root._configApplied
-          x: Math.round(surface.width * root.xRatio - width / 2)
+          x: Math.round(surface.width * root.xRatio - width / 2 + root.xOffset)
           y: Math.round(surface.height * root.yRatio - height / 2)
           width: Math.round(400 * root.clockScale)
           height: Math.round(root.showCard
@@ -318,7 +386,7 @@ Item {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                   shadowEnabled: root.showTextShadow
-                  shadowColor: "#000000"
+                  shadowColor: root.activeHourGlowColor
                   shadowBlur: 0.35
                   shadowOpacity: 1.0
                   shadowHorizontalOffset: 0
@@ -345,7 +413,7 @@ Item {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                   shadowEnabled: root.showTextShadow
-                  shadowColor: root.activeShadowColor
+                  shadowColor: root.activeMinuteGlowColor
                   shadowBlur: 0.8
                   shadowOpacity: 1.0
                   shadowHorizontalOffset: 0
@@ -378,14 +446,14 @@ Item {
                 layer.enabled: true
                 layer.effect: MultiEffect {
                   shadowEnabled: root.showTextShadow
-                  shadowColor: "#000000"
+                  shadowColor: root.activeDateGlowColor
                   shadowBlur: 0.8
                   shadowOpacity: 1.0
                   shadowHorizontalOffset: 0
                   shadowVerticalOffset: 0
                 }
                 style: Text.Outline
-                styleColor: themeColors.darkBackground
+                styleColor: root.activeDateOutlineColor
                 color: root.activeDateColor
                 text: root.dateString
                 horizontalAlignment: Text.AlignLeft
