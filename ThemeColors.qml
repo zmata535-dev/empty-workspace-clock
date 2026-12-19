@@ -18,6 +18,23 @@ QtObject {
   property color brightForeground: "#bfc0bf"
   property color darkBackground: "#000008"
 
+  function stripComment(value) {
+    var quoted = false
+    var quote = ""
+    for (var i = 0; i < value.length; i++) {
+      var ch = value.charAt(i)
+      if (quoted) {
+        if (ch === quote) quoted = false
+      } else if (ch === "\"" || ch === "'") {
+        quoted = true
+        quote = ch
+      } else if (ch === "#") {
+        return value.substring(0, i).replace(/\s+$/g, "")
+      }
+    }
+    return value.replace(/\s+$/g, "")
+  }
+
   function parseToml(raw) {
     if (!raw || String(raw).trim().length === 0) return
     var lines = String(raw).split("\n")
@@ -27,10 +44,12 @@ QtObject {
       var eq = line.indexOf('=')
       if (eq < 0) continue
       var key = line.substring(0, eq).replace(/^\s+|\s+$/g, "")
-      var val = line.substring(eq + 1).replace(/^\s+|\s+$/g, "")
-      // Strip surrounding quotes
-      if (val.length >= 2 && val.charAt(0) === '"' && val.charAt(val.length - 1) === '"')
+      var val = stripComment(line.substring(eq + 1).replace(/^\s+|\s+$/g, ""))
+      // Strip surrounding TOML basic or literal string quotes.
+      if (val.length >= 2 && ((val.charAt(0) === '"' && val.charAt(val.length - 1) === '"')
+          || (val.charAt(0) === "'" && val.charAt(val.length - 1) === "'")))
         val = val.substring(1, val.length - 1)
+      if (!/^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$/.test(val)) continue
       if (key === "foreground") root.foreground = val
       else if (key === "background") root.background = val
       else if (key === "accent") root.accent = val

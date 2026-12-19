@@ -117,7 +117,7 @@ Item {
   readonly property color activeHourColor: {
     if (root.settings.emptyWorkspaceClockColorMode === "generated")
       return root.savedClockColor("hourText", themeColors.lightForeground)
-    var mode = String(root.settings.colorMode || "dark")
+    var mode = String(root.settings.colorMode || root.defaults.colorMode)
     if (mode === "dark") return Qt.color("#6c6d7e") // Deep dark slate
     if (mode === "theme") return themeColors.lightForeground
     if (mode === "custom" && root.settings.hourColor) return Qt.color(root.settings.hourColor)
@@ -127,7 +127,7 @@ Item {
   readonly property color activeMinuteColor: {
     if (root.settings.emptyWorkspaceClockColorMode === "generated")
       return root.savedClockColor("minuteText", themeColors.accent)
-    var mode = String(root.settings.colorMode || "dark")
+    var mode = String(root.settings.colorMode || root.defaults.colorMode)
     if (mode === "dark") return Qt.color("#ffffff") // Crisp solid white in front
     if (mode === "theme") return themeColors.accent
     if (mode === "custom" && root.settings.minuteColor) return Qt.color(root.settings.minuteColor)
@@ -137,27 +137,28 @@ Item {
   readonly property color activeDateColor: {
     if (root.settings.emptyWorkspaceClockColorMode === "generated")
       return root.savedClockColor("dateText", themeColors.foreground)
-    if (String(root.settings.colorMode || "dark") === "custom" && root.settings.dateColor)
+    if (String(root.settings.colorMode || root.defaults.colorMode) === "custom" && root.settings.dateColor)
       return Qt.color(root.settings.dateColor)
-    if (String(root.settings.colorMode || "dark") === "theme") return themeColors.foreground
+    if (String(root.settings.colorMode || root.defaults.colorMode) === "theme") return themeColors.foreground
     return root.activeMinuteColor
   }
 
-  readonly property color activeShadowColor: String(root.settings.colorMode || "dark") === "theme"
+  readonly property color activeShadowColor: String(root.settings.colorMode || root.defaults.colorMode) === "theme"
     ? themeColors.darkBackground
     : Qt.rgba(0, 0, 0, 0.40)
 
   readonly property color activeHourGlowColor: root.settings.emptyWorkspaceClockColorMode === "generated"
-    ? root.savedClockColor("hourGlow", themeColors.accent) : Qt.color("#000000")
+    ? root.savedClockColor("hourGlow", themeColors.accent) : root.activeShadowColor
   readonly property color activeMinuteGlowColor: root.settings.emptyWorkspaceClockColorMode === "generated"
     ? root.savedClockColor("minuteGlow", themeColors.lightForeground) : root.activeShadowColor
   readonly property color activeDateGlowColor: root.settings.emptyWorkspaceClockColorMode === "generated"
-    ? root.savedClockColor("dateGlow", themeColors.accent) : Qt.color("#000000")
+    ? root.savedClockColor("dateGlow", themeColors.accent) : root.activeShadowColor
   readonly property color activeDateOutlineColor: root.settings.emptyWorkspaceClockColorMode === "generated"
-    ? root.savedClockColor("dateOutline", themeColors.darkBackground) : themeColors.darkBackground
+    ? root.savedClockColor("dateOutline", themeColors.darkBackground)
+    : (String(root.settings.colorMode || root.defaults.colorMode) === "theme" ? themeColors.darkBackground : root.activeShadowColor)
 
   readonly property color activeCardColor: {
-    var mode = String(root.settings.colorMode || "dark")
+    var mode = String(root.settings.colorMode || root.defaults.colorMode)
     if (mode === "dark") return Qt.color("#111216") // Deep pitch obsidian card
     if (mode === "theme") return themeColors.background
     if (mode === "custom" && root.settings.cardColor) return Qt.color(root.settings.cardColor)
@@ -165,7 +166,7 @@ Item {
   }
 
   readonly property color activeBorderColor: {
-    var mode = String(root.settings.colorMode || "dark")
+    var mode = String(root.settings.colorMode || root.defaults.colorMode)
     if (mode === "theme") return Qt.rgba(themeColors.lightForeground.r, themeColors.lightForeground.g, themeColors.lightForeground.b, 0.55)
     if (mode === "dark") return Qt.rgba(1, 1, 1, 0.35)
     return Qt.rgba(1, 1, 1, 0.35)
@@ -270,6 +271,7 @@ Item {
     printErrors: false
     onFileChanged: reload()
     onLoaded: root.applyRaw(text())
+    onLoadFailed: root._configApplied = true
   }
 
   Component.onCompleted: {
@@ -339,6 +341,7 @@ Item {
           visible: root._configApplied
           x: Math.round(surface.width * root.xRatio - width / 2 + root.xOffset)
           y: Math.round(surface.height * root.yRatio - height / 2)
+          opacity: root.clockOpacity
           width: Math.max(
             Math.round(400 * root.clockScale),
             Math.ceil(2 * (dateDisplay.implicitWidth + (root.showCard ? 20 * root.clockScale : 0)) - hourDisplay.width)
@@ -354,7 +357,7 @@ Item {
             anchors.topMargin: Math.round(12 * root.clockScale)
             anchors.bottomMargin: Math.round(-12 * root.clockScale)
             radius: cardFrame.radius
-            color: "transparent"
+            color: "#33000000"
             z: 0
           }
 
@@ -363,9 +366,9 @@ Item {
             id: cardFrame
             anchors.fill: parent
             radius: Math.round(28 * root.clockScale)
-            color: "transparent"
-            border.color: "transparent"
-            border.width: 0
+            color: root.showCard ? root.activeCardColor : "transparent"
+            border.color: root.showCard ? root.activeBorderColor : "transparent"
+            border.width: root.showCard ? Math.max(1, Math.round(root.clockScale)) : 0
             z: 1
 
             Item {
@@ -388,6 +391,7 @@ Item {
                 lineHeightMode: Text.ProportionalHeight
                 layer.enabled: true
                 layer.effect: MultiEffect {
+                  autoPaddingEnabled: true
                   shadowEnabled: root.showTextShadow
                   shadowColor: root.activeHourGlowColor
                   shadowBlur: 0.35
@@ -415,6 +419,7 @@ Item {
                 lineHeightMode: Text.ProportionalHeight
                 layer.enabled: true
                 layer.effect: MultiEffect {
+                  autoPaddingEnabled: true
                   shadowEnabled: root.showTextShadow
                   shadowColor: root.activeMinuteGlowColor
                   shadowBlur: 0.8
@@ -448,6 +453,7 @@ Item {
                 font.letterSpacing: 1
                 layer.enabled: true
                 layer.effect: MultiEffect {
+                  autoPaddingEnabled: true
                   shadowEnabled: root.showTextShadow
                   shadowColor: root.activeDateGlowColor
                   shadowBlur: 0.8
